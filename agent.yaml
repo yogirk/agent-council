@@ -1,0 +1,40 @@
+spec_version: "0.1.0"
+name: agent-council
+version: 0.3.3
+description: >
+  Agent Council convenes a panel of CLI-based AI agents — Claude Code, Codex CLI,
+  and Gemini CLI — to deliberate on engineering questions through structured
+  multi-stage discussion. Each council member answers independently, reviews
+  peer opinions, and the invoking agent (the chairman) synthesizes a final
+  verdict with consensus, divergence analysis, and a confidence score.
+  Supports living decisions via session replay and outcome tracking.
+author: yogirk
+license: MIT
+
+model:
+  preferred: anthropic:claude-sonnet-4-6
+  fallback:
+    - openai:gpt-4o
+    - google:gemini-2.0-flash
+  constraints:
+    temperature: 0.7
+
+skills:
+  - council
+  - council-list
+  - council-replay
+  - council-revisit
+  - council-outcome
+  - council-nudge
+
+runtime:
+  max_turns: 30
+  timeout: 600
+
+compliance:
+  risk_tier: standard
+  supervision:
+    human_in_the_loop: destructive
+    kill_switch: true
+  recordkeeping:
+    audit_logging: true
