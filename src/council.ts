@@ -245,7 +245,7 @@ async function dispatchWithQuorum(
 
         // All done
         if (completedCount === members.length) {
-          tryResolve(`All ${members.length} agents responded.`);
+          tryResolve(`${successCount}/${members.length} agents succeeded.`);
           return;
         }
 
@@ -507,8 +507,16 @@ async function revisitSession(
     `Stage 1 complete: ${successfulOpinions.length}/${opinions.length} successful opinions`
   );
 
-  if (successfulOpinions.length === 0) {
-    console.error("Error: All agents failed. Council cannot reconvene.");
+  if (successfulOpinions.length < Math.min(2, opinions.length)) {
+    for (const o of opinions) {
+      if (o.status !== "ok") {
+        console.error(`  ${o.agent}: ${o.status} - ${o.error || "no output"}`);
+      }
+    }
+    console.error(
+      `Error: only ${successfulOpinions.length}/${opinions.length} agents produced an opinion. ` +
+        `A council needs at least two viewpoints. Refusing to continue with one.`
+    );
     process.exit(1);
   }
 
@@ -1091,8 +1099,16 @@ async function main(): Promise<void> {
     `Stage 1 complete: ${successfulOpinions.length}/${opinions.length} successful opinions`
   );
 
-  if (successfulOpinions.length === 0) {
-    console.error("Error: All agents failed. Council cannot convene.");
+  if (successfulOpinions.length < Math.min(2, opinions.length)) {
+    for (const o of opinions) {
+      if (o.status !== "ok") {
+        console.error(`  ${o.agent}: ${o.status} - ${o.error || "no output"}`);
+      }
+    }
+    console.error(
+      `Error: only ${successfulOpinions.length}/${opinions.length} agents produced an opinion. ` +
+        `A council needs at least two viewpoints. Refusing to continue with one.`
+    );
     await writeJson(sessionDir, "meta.json", {
       id: sessionId,
       question,
